@@ -86,12 +86,12 @@ The resulting hierarchy is pooled into ball-global, coarse, Child, and Backgroun
 
 TG-HGB performs structured alignment at corresponding granularities:
 
-\[
+$$
 \mathbf{z}_{bglo}\leftrightarrow\mathbf{t}^{g}, \qquad
 \mathbf{z}_{bc}\leftrightarrow\mathbf{t}^{e}, \qquad
 \mathbf{z}_{bb}\leftrightarrow\mathbf{t}^{b}, \qquad
 \mathbf{z}_{R}\leftrightarrow\mathbf{t}^{o}.
-\]
+$$
 
 Child granular balls are additionally aligned with Entity-derived Local Semantic Units during training. The final image representation is compact, so Child-LocalUnit matching does **not** introduce extra online retrieval cost.
 
