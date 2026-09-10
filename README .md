@@ -1,0 +1,568 @@
+# TG-HGB: Text-Guided Hierarchical Granular Ball Parsing for Fine-Grained Image-Text Retrieval
+
+![PyTorch](https://img.shields.io/badge/PyTorch-TG--HGB-EE4C2C?logo=pytorch&logoColor=white)
+![Backbone](https://img.shields.io/badge/Backbone-CLIP%20ViT--B%2F32-blue)
+![Datasets](https://img.shields.io/badge/Datasets-Flickr30K%20%7C%20MSCOCO-brightgreen)
+
+Official PyTorch implementation of **TG-HGB: Text-Guided Hierarchical Granular Ball Parsing for Fine-Grained Image-Text Retrieval**.
+
+**Junhao Tang** · **Mingyong Li***  
+Chongqing Normal University, Chongqing, China  
+\* Corresponding author
+
+TG-HGB addresses the **cross-modal multi-granularity semantic mismatch** in fine-grained image-text retrieval. Built upon a CLIP dual-encoder backbone, TG-HGB uses multi-view textual semantics to explicitly organize flat visual patches into a coarse-to-fine hierarchy and performs granularity-matched cross-modal supervision while preserving compact embeddings for efficient retrieval.
+
+> **Note:** The current repository is being organized for reproducible research. Version-pinned dependencies, trained checkpoints, and the final citation will be added with the public release.
+
+---
+
+## Overview
+
+TG-HGB contains three main components:
+
+- **HGBP — Hierarchical Granular-Ball Parsing.**  
+  Global, Entity, and Background textual semantics guide patch-level priors, coarse routing, and parent-local hierarchical fission, producing coarse Entity balls, Child balls, and a Background ball.
+
+- **TDSA — Type-Aware Decoupled Scale Attention.**  
+  Ball-type and semantic-scale embeddings are injected into the Query/Key branches, while the Value branch preserves the original ball content. Type-relation bias and weak Background interaction further model heterogeneous granular-ball relations.
+
+- **GMSA — Granularity-Matched Structured Alignment.**  
+  Visual representations are aligned with textual semantics at corresponding granularities. In addition to sentence-level supervision, Child representations are matched with Entity-derived Local Semantic Units during training. Online retrieval still uses compact image and text embeddings.
+
+<!--
+Before publishing the repository, place the paper figures at:
+assets/TG_HGB_framework.png
+assets/fig_bidirectional_retrieval.png
+-->
+
+<p align="center">
+  <img src="assets/TG_HGB_framework.png" width="98%" alt="TG-HGB framework">
+</p>
+
+<p align="center">
+  <b>Overview of TG-HGB.</b> HGBP consists of text-guided patch prior, Stage-1 coarse routing, and hierarchical fission under multi-perspective textual guidance, followed by TDSA and GMSA for structured image-text alignment.
+</p>
+
+---
+
+## Method Highlights
+
+### 1. Multi-view Semantic Priors
+
+For each image-caption pair, TG-HGB uses four textual representations:
+
+| Text representation | Role |
+|---|---|
+| Original | Original caption semantics and final retrieval alignment |
+| Global | Global image semantics |
+| Entity | Foreground/entity semantics and Local Semantic Unit construction |
+| Background | Background semantics |
+
+Global, Entity, and Background descriptions are generated offline. Local Semantic Units are derived from contextualized Entity spans and are used only for Child-level supervision during training.
+
+### 2. Hierarchical Granular-Ball Parsing (HGBP)
+
+HGBP converts flat CLIP patch tokens into hierarchical visual semantic units through:
+
+1. **Text-guided patch prior** — predicts Entity and split priors for each visual patch.
+2. **Stage-1 coarse routing** — routes patches to \(K_c\) coarse Entity anchors and one Background anchor.
+3. **Parent selection** — combines split preference, routing coverage, intra-ball variance, and Entity mismatch.
+4. **Hierarchical fission** — selected coarse Parents are locally refined into Child granular balls.
+5. **Child-to-Parent refinement** — Child information is consolidated back into the corresponding Parent representation.
+
+### 3. Type-Aware Decoupled Scale Attention (TDSA)
+
+Coarse, Child, and Background granular balls have different semantic types and scales. TDSA introduces:
+
+- ball-type embeddings;
+- semantic-scale embeddings;
+- learnable type-relation bias;
+- weak Background interaction;
+- decoupled Query/Key and Value construction.
+
+The resulting hierarchy is pooled into ball-global, coarse, Child, and Background representations.
+
+### 4. Granularity-Matched Structured Alignment (GMSA)
+
+TG-HGB performs structured alignment at corresponding granularities:
+
+\[
+\mathbf{z}_{bglo}\leftrightarrow\mathbf{t}^{g}, \qquad
+\mathbf{z}_{bc}\leftrightarrow\mathbf{t}^{e}, \qquad
+\mathbf{z}_{bb}\leftrightarrow\mathbf{t}^{b}, \qquad
+\mathbf{z}_{R}\leftrightarrow\mathbf{t}^{o}.
+\]
+
+Child granular balls are additionally aligned with Entity-derived Local Semantic Units during training. The final image representation is compact, so Child-LocalUnit matching does **not** introduce extra online retrieval cost.
+
+---
+
+## Main Results
+
+We evaluate TG-HGB on the standard **Flickr30K 1K** and **MSCOCO 5K** test sets using Recall@K for image-to-text (I2T) and text-to-image (T2I) retrieval. **RSUM** is the sum of the six recall metrics.
+
+<sub>† denotes our fine-tuned CLIP baseline, and * denotes ensemble results reported in the original work. Backbone variants are specified for methods using different encoder settings. The best overall results are shown in **bold**.</sub>
+
+<table>
+<thead>
+<tr>
+<th rowspan="3">Method</th>
+<th colspan="7">Flickr30K (1K)</th>
+<th colspan="7">MSCOCO (5K)</th>
+</tr>
+<tr>
+<th colspan="3">I2T</th>
+<th colspan="3">T2I</th>
+<th rowspan="2">RSUM</th>
+<th colspan="3">I2T</th>
+<th colspan="3">T2I</th>
+<th rowspan="2">RSUM</th>
+</tr>
+<tr>
+<th>R@1</th><th>R@5</th><th>R@10</th>
+<th>R@1</th><th>R@5</th><th>R@10</th>
+<th>R@1</th><th>R@5</th><th>R@10</th>
+<th>R@1</th><th>R@5</th><th>R@10</th>
+</tr>
+</thead>
+<tbody>
+
+<tr><td colspan="15"><em>(A) Conventional Image–Text Matching Methods</em></td></tr>
+<tr>
+<td>SCAN</td>
+<td>67.4</td><td>90.3</td><td>95.8</td>
+<td>48.6</td><td>77.7</td><td>85.2</td><td>465.0</td>
+<td>50.4</td><td>82.2</td><td>90.0</td>
+<td>38.6</td><td>69.3</td><td>80.4</td><td>410.9</td>
+</tr>
+<tr>
+<td>SGM</td>
+<td>71.8</td><td>91.7</td><td>95.5</td>
+<td>53.5</td><td>79.6</td><td>86.5</td><td>478.6</td>
+<td>50.0</td><td>79.3</td><td>87.9</td>
+<td>35.3</td><td>64.9</td><td>76.5</td><td>393.9</td>
+</tr>
+<tr>
+<td>IMRAM</td>
+<td>74.1</td><td>93.0</td><td>96.6</td>
+<td>53.9</td><td>79.4</td><td>87.2</td><td>484.2</td>
+<td>53.7</td><td>83.2</td><td>91.0</td>
+<td>39.7</td><td>69.1</td><td>79.8</td><td>416.5</td>
+</tr>
+<tr>
+<td>SGRAF</td>
+<td>77.8</td><td>94.1</td><td>97.4</td>
+<td>58.5</td><td>83.0</td><td>88.8</td><td>499.6</td>
+<td>57.8</td><td>--</td><td>91.6</td>
+<td>41.9</td><td>--</td><td>81.3</td><td>--</td>
+</tr>
+<tr>
+<td>NAAF</td>
+<td>81.9</td><td>96.1</td><td>98.3</td>
+<td>61.0</td><td>85.3</td><td>90.6</td><td>513.2</td>
+<td>58.9</td><td>85.2</td><td>92.0</td>
+<td>42.5</td><td>70.9</td><td>81.4</td><td>430.9</td>
+</tr>
+<tr>
+<td>MGCN</td>
+<td>82.9</td><td>96.5</td><td>98.9</td>
+<td>63.2</td><td>87.1</td><td>92.5</td><td>521.1</td>
+<td>59.3</td><td>84.9</td><td>92.6</td>
+<td>42.8</td><td>73.2</td><td>83.4</td><td>436.2</td>
+</tr>
+
+<tr><td colspan="15"><em>(B) Recent Structured / Fine-grained Methods</em></td></tr>
+<tr>
+<td>CHAN</td>
+<td>80.6</td><td>96.1</td><td>97.8</td>
+<td>63.9</td><td>87.5</td><td>92.6</td><td>518.5</td>
+<td>59.8</td><td>87.2</td><td>93.3</td>
+<td>44.9</td><td>74.5</td><td>84.2</td><td>443.9</td>
+</tr>
+<tr>
+<td>HREM</td>
+<td>83.3</td><td>96.0</td><td>98.1</td>
+<td>63.5</td><td>87.1</td><td>92.4</td><td>520.4</td>
+<td>61.8</td><td>87.0</td><td>93.2</td>
+<td>44.0</td><td>73.7</td><td>83.4</td><td>443.1</td>
+</tr>
+<tr>
+<td>CORA<sup>*</sup></td>
+<td>83.4</td><td>95.9</td><td>98.6</td>
+<td>64.1</td><td>88.1</td><td>93.1</td><td>523.3</td>
+<td>64.3</td><td>87.5</td><td>93.6</td>
+<td>45.4</td><td>74.7</td><td>84.6</td><td>450.1</td>
+</tr>
+<tr>
+<td>LAPS<sub>Swin-B/224</sub></td>
+<td>82.4</td><td>97.4</td><td>99.5</td>
+<td>70.0</td><td>91.7</td><td>95.4</td><td>536.3</td>
+<td>64.5</td><td>89.2</td><td>94.4</td>
+<td>51.6</td><td>78.9</td><td>87.2</td><td>465.8</td>
+</tr>
+<tr>
+<td>VAGA<sub>ViT-B/16</sub></td>
+<td><strong>93.4</strong></td><td>99.2</td><td>99.6</td>
+<td><strong>84.3</strong></td><td><strong>97.0</strong></td><td><strong>98.6</strong></td><td><strong>572.1</strong></td>
+<td>68.2</td><td>89.1</td><td>94.2</td>
+<td><strong>52.8</strong></td><td><strong>79.3</strong></td><td>86.5</td><td>470.1</td>
+</tr>
+
+<tr><td colspan="15"><em>(C) CLIP ViT-B/32-based Methods</em></td></tr>
+<tr>
+<td>APSE-IPIK</td>
+<td>86.3</td><td>97.6</td><td>99.4</td>
+<td>72.0</td><td>92.5</td><td>95.1</td><td>542.9</td>
+<td>59.1</td><td>85.7</td><td>94.6</td>
+<td>45.1</td><td>72.8</td><td>82.5</td><td>439.8</td>
+</tr>
+<tr>
+<td>CLIP+VSD<sub>MiniCPM</sub></td>
+<td>90.2</td><td>98.6</td><td>99.7</td>
+<td>77.9</td><td>93.9</td><td>96.4</td><td>556.7</td>
+<td>67.8</td><td>88.7</td><td>94.1</td>
+<td>51.5</td><td>77.8</td><td>85.8</td><td>465.8</td>
+</tr>
+<tr>
+<td>CLIP<sup>†</sup><sub>ViT-B/32</sub></td>
+<td>87.4</td><td>97.7</td><td>99.2</td>
+<td>70.9</td><td>91.7</td><td>95.6</td><td>542.5</td>
+<td>65.0</td><td>86.4</td><td>92.4</td>
+<td>47.3</td><td>74.6</td><td>83.8</td><td>449.5</td>
+</tr>
+<tr>
+<td><strong>TG-HGB</strong></td>
+<td>90.5</td><td><strong>99.5</strong></td><td><strong>99.8</strong></td>
+<td>77.3</td><td>94.3</td><td>97.6</td><td>559.1</td>
+<td><strong>70.1</strong></td><td><strong>89.9</strong></td><td><strong>95.0</strong></td>
+<td>51.5</td><td>78.3</td><td><strong>87.0</strong></td><td><strong>471.8</strong></td>
+</tr>
+
+</tbody>
+</table>
+
+TG-HGB achieves competitive performance against recent state-of-the-art methods, obtaining the best **I2T R@5/R@10** on Flickr30K and the best **I2T R@1/R@5/R@10, T2I R@10, and RSUM** on MSCOCO. Under the same CLIP ViT-B/32 backbone, TG-HGB improves RSUM over the fine-tuned CLIP baseline by **16.6 / 22.3** points and over CLIP+VSD by **2.4 / 6.0** points on Flickr30K / MSCOCO, respectively.
+
+---
+
+## Ablation Studies
+
+### Major Components on MSCOCO
+
+**Ablation study on the MSCOCO 5K test split.**
+
+<table>
+<thead>
+<tr>
+<th rowspan="2">Variant</th>
+<th colspan="4">Components</th>
+<th colspan="2">R@1</th>
+<th rowspan="2">RSUM</th>
+</tr>
+<tr>
+<th>Coarse</th><th>Fiss.</th><th>TDSA</th><th>GMSA</th>
+<th>I2T</th><th>T2I</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CLIP<sup>†</sup></td>
+<td></td><td></td><td></td><td></td>
+<td>65.0</td><td>47.3</td><td>449.5</td>
+</tr>
+<tr>
+<td>w/o Fission</td>
+<td>✓</td><td></td><td>✓</td><td>✓</td>
+<td>67.1</td><td>48.8</td><td>458.3</td>
+</tr>
+<tr>
+<td>w/o TDSA</td>
+<td>✓</td><td>✓</td><td></td><td>✓</td>
+<td>66.6</td><td>48.6</td><td>456.1</td>
+</tr>
+<tr>
+<td>w/o GMSA</td>
+<td>✓</td><td>✓</td><td>✓</td><td></td>
+<td>64.0</td><td>47.4</td><td>449.4</td>
+</tr>
+<tr>
+<td><strong>TG-HGB</strong></td>
+<td>✓</td><td>✓</td><td>✓</td><td>✓</td>
+<td><strong>70.1</strong></td><td><strong>51.5</strong></td><td><strong>471.8</strong></td>
+</tr>
+</tbody>
+</table>
+
+Removing hierarchical fission and TDSA reduces RSUM by **13.5** and **15.7** points, respectively, while removing GMSA causes the largest drop of **22.4** points, confirming their complementary roles in hierarchical visual modeling, type-aware scale interaction, and granularity-matched alignment.
+
+### Hierarchical Design Analysis on Flickr30K
+
+**Ablation of hierarchical design choices on Flickr30K.**
+
+| Variant | I2T R@1 | T2I R@1 | RSUM | ΔRSUM |
+|---|---:|---:|---:|---:|
+| w/o Split Norm. | 90.3 | 76.7 | 556.8 | -2.3 |
+| w/o C2P Refine. | **91.0** | 77.1 | 558.2 | -0.9 |
+| w/o Child–LU Align. | 90.5 | 76.5 | 557.0 | -2.1 |
+| **TG-HGB** | 90.5 | **77.3** | **559.1** | -- |
+
+Removing split normalization, Child-to-Parent refinement, and Child–LocalUnit alignment reduces RSUM by **2.3**, **0.9**, and **2.1** points, respectively. This verifies the effectiveness of normalized local fission, hierarchical Parent–Child consolidation, and local semantic supervision.
+
+Detailed experiment records currently available in this repository:
+
+- [`ablation/f30k.md`](ablation/f30k.md)
+- [`ablation/coco.md`](ablation/coco.md)
+
+---
+
+## Qualitative Results
+
+<p align="center">
+  <img src="assets/fig_bidirectional_retrieval.png" width="75%" alt="Bidirectional retrieval visualization">
+</p>
+
+<p align="center">
+  <b>Qualitative comparison on Flickr30K.</b> APSE-IPIK vs. TG-HGB for bidirectional image-text retrieval. Green text or borders indicate ground-truth results, while red denotes incorrect results.
+</p>
+
+TG-HGB promotes the ground-truth match from **Rank 2 to Rank 1** in both retrieval directions in the illustrated cases, demonstrating improved fine-grained discrimination.
+
+---
+
+## Experimental Settings
+
+The main experiments use the following settings:
+
+| Setting | Value |
+|---|---|
+| Backbone | CLIP ViT-B/32 |
+| Optimizer | AdamW |
+| Effective batch size | 128 |
+| Backbone learning rate | \(1\times10^{-6}\) |
+| New-module learning rate | \(1\times10^{-5}\) |
+| Weight decay | 0.2 |
+| Number of coarse anchors \(K_c\) | 6 |
+| Selected Parents \(K_p\) | 3 |
+| Children per Parent \(C\) | 2 |
+| Refinement budget \(\rho_0\) | 0.25 |
+
+The current implementation supports both Flickr30K and MSCOCO through `F30kDataModule` and `MscocoDataModule`.
+
+---
+
+## Repository Structure
+
+```text
+TG_HGB/
+├── README.md
+├── .gitignore
+│
+├── assets/                         # README figures
+│   ├── TG_HGB_framework.png
+│   └── fig_bidirectional_retrieval.png
+│
+├── ablation/
+│   ├── f30k.md
+│   ├── coco.md
+│   ├── f30k/
+│   └── coco/
+│
+└── src/
+    ├── Prompt.py
+    ├── attention_patch.py
+    ├── clip_encoders.py
+    ├── config.py
+    ├── data.py
+    ├── dist_utils.py
+    ├── evaluation.py
+    ├── granular_ball.py
+    ├── meter_utils.py
+    ├── modal.py
+    ├── my_metrics.py
+    ├── objectives.py
+    └── run.py
+```
+
+---
+
+## Preparation
+
+### Environment
+
+The current implementation uses the following core libraries:
+
+- PyTorch
+- torchvision
+- PyTorch Lightning
+- Sacred
+- OpenAI CLIP
+- Transformers
+- pycocotools
+- NLTK
+- NumPy
+- pandas
+- Pillow
+- matplotlib
+- tenacity
+- six
+
+> **Important:** `src/run.py` currently uses the legacy PyTorch Lightning `Trainer` API (for example, `gpus` and `distributed_backend`). For strict reproducibility, we recommend using the same version-pinned environment as the experiments. A complete `requirements.txt` should be provided before the final public release.
+
+### CLIP Backbone
+
+Download the pretrained **CLIP ViT-B/32** checkpoint and specify its local path through:
+
+```text
+clip_model_path=/path/to/ViT-B-32.pt
+```
+
+Do not keep machine-specific absolute paths in `src/config.py` when releasing the repository.
+
+---
+
+## Data Preparation
+
+The code expects `data_root` to point to the parent directory containing the dataset folders.
+
+A recommended layout is:
+
+```text
+datasets/
+├── f30k/
+│   ├── images/
+│   │   ├── *.jpg
+│   │   └── ...
+│   ├── annotations.csv
+│   └── f30k_qwen_decoupled.jsonl
+│
+└── coco/
+    ├── images/
+    │   ├── train2014/
+    │   └── val2014/
+    ├── annotations/
+    │   ├── captions_train2014.json
+    │   ├── captions_val2014.json
+    │   ├── coco_train_ids.npy
+    │   ├── coco_val_ids_5cap.npy
+    │   ├── coco_test_ids_5cap.npy
+    │   └── coco_restval_ids.npy
+    └── coco_qwen_decoupled.jsonl
+```
+
+TG-HGB uses **offline pre-generated Global / Background / Entity descriptions** during training and evaluation. The JSONL path can be specified explicitly using:
+
+```text
+f30k_decoupled_jsonl=/path/to/f30k_qwen_decoupled.jsonl
+coco_decoupled_jsonl=/path/to/coco_qwen_decoupled.jsonl
+```
+
+---
+
+## Training
+
+The training entry point is `src/run.py`, which uses Sacred configuration.
+
+### Flickr30K
+
+```bash
+python src/run.py with \
+    datasets=f30k \
+    data_root=/path/to/datasets \
+    clip_model_path=/path/to/ViT-B-32.pt \
+    f30k_decoupled_jsonl=/path/to/f30k_qwen_decoupled.jsonl \
+    log_dir=./logs \
+    per_gpu_batchsize=64 \
+    num_gpus=2
+```
+
+### MSCOCO
+
+```bash
+python src/run.py with \
+    datasets=coco \
+    data_root=/path/to/datasets \
+    clip_model_path=/path/to/ViT-B-32.pt \
+    coco_decoupled_jsonl=/path/to/coco_qwen_decoupled.jsonl \
+    log_dir=./logs \
+    per_gpu_batchsize=64 \
+    num_gpus=2
+```
+
+Adjust `per_gpu_batchsize` and `num_gpus` according to the available hardware while keeping the effective batch size consistent with the experimental setting when reproducing the reported results.
+
+Training checkpoints are stored under:
+
+```text
+<log_dir>/<run_name>/checkpoints/
+```
+
+The current training code also saves the final model state to:
+
+```text
+<log_dir>/<run_name>/<dataset>_model.ckpt
+```
+
+---
+
+## Evaluation
+
+Set `test_only=True` and provide a complete TG-HGB checkpoint.
+
+### Flickr30K
+
+```bash
+python src/run.py with \
+    test_only=True \
+    datasets=f30k \
+    eval_split=test \
+    data_root=/path/to/datasets \
+    clip_model_path=/path/to/ViT-B-32.pt \
+    f30k_decoupled_jsonl=/path/to/f30k_qwen_decoupled.jsonl \
+    checkpoint=/path/to/tg_hgb_f30k.ckpt
+```
+
+### MSCOCO
+
+```bash
+python src/run.py with \
+    test_only=True \
+    datasets=coco \
+    eval_split=test \
+    data_root=/path/to/datasets \
+    clip_model_path=/path/to/ViT-B-32.pt \
+    coco_decoupled_jsonl=/path/to/coco_qwen_decoupled.jsonl \
+    checkpoint=/path/to/tg_hgb_coco.ckpt
+```
+
+The evaluation reports bidirectional retrieval performance for image-to-text and text-to-image retrieval.
+
+---
+
+## Checkpoints and Logs
+
+Pretrained TG-HGB checkpoints and complete training logs will be linked here when they are prepared for public release.
+
+| Dataset | Checkpoint | Training Log |
+|---|---|---|
+| Flickr30K | To be released | To be released |
+| MSCOCO | To be released | To be released |
+
+---
+
+## Citation
+
+If you find TG-HGB useful for your research, please consider giving this repository a star ⭐.
+
+The final BibTeX citation will be added after publication.
+
+---
+
+## Acknowledgements
+
+TG-HGB is built upon the CLIP dual-encoder framework. The multi-view text construction follows the semantic decomposition setting used in APSE-IPIK. We also thank the authors of the image-text retrieval and granular-ball computing methods referenced in our paper for their valuable contributions to the community.
+
+---
+
+## Contact
+
+For questions about the code or experiments, please open an issue in this repository.
