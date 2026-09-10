@@ -471,8 +471,8 @@ python src/run.py with \
     clip_model_path=/path/to/ViT-B-32.pt \
     f30k_decoupled_jsonl=/path/to/f30k_qwen_decoupled.jsonl \
     log_dir=./logs \
-    per_gpu_batchsize=64 \
-    num_gpus=2
+    per_gpu_batchsize=128 \
+    num_gpus=1
 ```
 
 ### MSCOCO
@@ -484,8 +484,8 @@ python src/run.py with \
     clip_model_path=/path/to/ViT-B-32.pt \
     coco_decoupled_jsonl=/path/to/coco_qwen_decoupled.jsonl \
     log_dir=./logs \
-    per_gpu_batchsize=64 \
-    num_gpus=2
+    per_gpu_batchsize=128 \
+    num_gpus=1
 ```
 
 Adjust `per_gpu_batchsize` and `num_gpus` according to the available hardware while keeping the effective batch size consistent with the experimental setting when reproducing the reported results.
