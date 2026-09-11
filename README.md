@@ -544,8 +544,8 @@ Pretrained TG-HGB checkpoints used to reproduce the main results are available i
 
 | Dataset | Checkpoint | Test Split | RSUM |
 |---|---|---|---:|
-| Flickr30K | [Download](https://github.com/Image-Text-Retrieval/TG_HGB/releases/download/v0.1-checkpoints/tg_hgb_f30k.ckpt) | Flickr30K 1K | 559.1 |
-| MSCOCO | [Download](https://github.com/Image-Text-Retrieval/TG_HGB/releases/download/v0.1-checkpoints/tg_hgb_coco.ckpt) | MSCOCO 5K | 471.8 |
+| Flickr30K | [Download](https://github.com/Image-Text-Retrieval/TG-HGB/releases/download/v0.1-checkpoints/tg_hgb_f30k.ckpt) | Flickr30K 1K | 559.1 |
+| MSCOCO | [Download](https://github.com/Image-Text-Retrieval/TG-HGB/releases/download/v0.1-checkpoints/tg_hgb_coco.ckpt) | MSCOCO 5K | 471.8 |
 
 > The released checkpoints correspond to the models used for the main results reported in the paper.
 ---
