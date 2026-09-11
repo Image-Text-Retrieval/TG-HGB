@@ -538,15 +538,16 @@ The evaluation reports bidirectional retrieval performance for image-to-text and
 
 ---
 
-## Checkpoints and Logs
+## Checkpoints
 
-Pretrained TG-HGB checkpoints and complete training logs will be linked here when they are prepared for public release.
+Pretrained TG-HGB checkpoints used to reproduce the main results are available in the GitHub Release [`v0.1-checkpoints`](https://github.com/Image-Text-Retrieval/TG_HGB/releases/tag/v0.1-checkpoints).
 
-| Dataset | Checkpoint | Training Log |
-|---|---|---|
-| Flickr30K | To be released | To be released |
-| MSCOCO | To be released | To be released |
+| Dataset | Checkpoint | Test Split | RSUM |
+|---|---|---|---:|
+| Flickr30K | [Download](https://github.com/Image-Text-Retrieval/TG_HGB/releases/download/v0.1-checkpoints/tg_hgb_f30k.ckpt) | Flickr30K 1K | 559.1 |
+| MSCOCO | [Download](https://github.com/Image-Text-Retrieval/TG_HGB/releases/download/v0.1-checkpoints/tg_hgb_coco.ckpt) | MSCOCO 5K | 471.8 |
 
+> The released checkpoints correspond to the models used for the main results reported in the paper.
 ---
 
 ## Citation
