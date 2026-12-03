@@ -474,7 +474,7 @@ class FlickrDataset(data.Dataset):
 
     使用：
     1. annotations.csv 读取原始 caption 和 split
-    2. f30k_qwen_decoupled_caption_guided.jsonl 读取 Global / Background / Entity
+    2. Pre-generated image descriptions for Global / Background / Entity.
     """
 
     def __init__(
