@@ -269,7 +269,7 @@ def config():
     # =========================
     use_decoupled_text = True
     strict_decoupled = True
-    f30k_decoupled_jsonl = "D:/PyCharms/datasets/f30k/f30k_qwen_decoupled_caption_guided.jsonl"
+    f30k_decoupled_jsonl = "D:/PyCharms/datasets/f30k/f30k_qwen_decoupled.jsonl"
     coco_decoupled_jsonl = "D:/PyCharms/datasets/coco/coco_qwen_decoupled.jsonl"
 
     # =========================
