@@ -112,7 +112,7 @@ def parse_f30k_all_captions(raw):
 
 def load_decoupled_jsonl(jsonl_path):
     """
-    读取 Qwen 生成的 Global / Background / Entity JSONL。
+    # Pre-generated multi-perspective image descriptions
     返回 image_name -> item 的字典。
     """
     decoupled_dict = {}
@@ -599,7 +599,7 @@ class FlickrDataset(data.Dataset):
 
         self.ids = list(range(len(self.df)))
 
-        # 读取 Qwen 生成的结构文本
+        # Pre-generated multi-perspective image descriptions
         # train 用于训练结构 loss；
         # val/test 可用于快速调试 image_output_final。
         self.decoupled_dict = {}
