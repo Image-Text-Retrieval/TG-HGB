@@ -523,7 +523,7 @@ class FlickrDataset(data.Dataset):
         if decoupled_jsonl_path is None:
             decoupled_jsonl_path = os.path.join(
                 os.path.dirname(csv_path),
-                "f30k_qwen_decoupled_caption_guided.jsonl"
+                "f30k_qwen_decoupled.jsonl"
             )
         self.decoupled_jsonl_path = decoupled_jsonl_path
 
