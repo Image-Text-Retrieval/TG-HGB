@@ -58,7 +58,7 @@ def config():
     mlm_prob = 0.15
 
     # =========================
-    # Structured text / Qwen-generated captions
+    # Pre-generated multi-perspective image descriptions
     # =========================
     use_decoupled_text = True
     strict_decoupled = True
@@ -265,7 +265,7 @@ def config():
     mlm_prob = 0.15
 
     # =========================
-    # Structured text / Qwen-generated captions
+    # Pre-generated multi-perspective image descriptions
     # =========================
     use_decoupled_text = True
     strict_decoupled = True
