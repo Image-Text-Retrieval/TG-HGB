@@ -765,7 +765,7 @@ class F30kDataModule(LightningDataModule):
         # 正式全量生成后的 JSONL 路径
         self.decoupled_jsonl_path = _config.get(
             "f30k_decoupled_jsonl",
-            os.path.join(self.data_path, "f30k_qwen_decoupled_caption_guided.jsonl")
+            os.path.join(self.data_path, "f30k_qwen_decoupled.jsonl")
         )
 
         # 正式训练建议 True；调试 sample100 可以临时 False
