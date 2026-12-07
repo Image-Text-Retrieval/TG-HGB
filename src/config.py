@@ -57,14 +57,13 @@ def config():
     whole_word_masking = False
     mlm_prob = 0.15
 
-    # =========================
-    # Pre-generated multi-perspective image descriptions
-    # =========================
+    # APSE-IPIK BLIP-2 multi-perspective image descriptions
     use_decoupled_text = True
     strict_decoupled = True
-    f30k_decoupled_jsonl = "D:/PyCharms/datasets/f30k/f30k_qwen_decoupled.jsonl"
-    coco_decoupled_jsonl = "D:/PyCharms/datasets/coco/coco_qwen_decoupled.jsonl"
-    use_all_captions_train = False
+ 
+    f30k_decoupled_jsonl = "D:/PyCharms/datasets/f30k/f30k_apse_blip2.jsonl"
+    coco_decoupled_jsonl = "D:/PyCharms/datasets/coco/coco_apse_blip2.jsonl"
+    
 
     # =========================
     # Training mode
@@ -264,13 +263,12 @@ def config():
     whole_word_masking = False
     mlm_prob = 0.15
 
-    # =========================
-    # Pre-generated multi-perspective image descriptions
-    # =========================
+    # APSE-IPIK BLIP-2 multi-perspective image descriptions
     use_decoupled_text = True
     strict_decoupled = True
-    f30k_decoupled_jsonl = "D:/PyCharms/datasets/f30k/f30k_qwen_decoupled.jsonl"
-    coco_decoupled_jsonl = "D:/PyCharms/datasets/coco/coco_qwen_decoupled.jsonl"
+ 
+    f30k_decoupled_jsonl = "D:/PyCharms/datasets/f30k/f30k_apse_blip2.jsonl"
+    coco_decoupled_jsonl = "D:/PyCharms/datasets/coco/coco_apse_blip2.jsonl"
 
     # =========================
     # Mode
