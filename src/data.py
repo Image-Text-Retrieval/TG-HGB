@@ -521,11 +521,11 @@ class FlickrDataset(data.Dataset):
         self.csv_path = csv_path
 
         if decoupled_jsonl_path is None:
-            decoupled_jsonl_path = os.path.join(
-                os.path.dirname(csv_path),
-                "f30k_qwen_decoupled.jsonl"
-            )
-        self.decoupled_jsonl_path = decoupled_jsonl_path
+    decoupled_jsonl_path = os.path.join(
+        os.path.dirname(csv_path),
+        "f30k_apse_blip2.jsonl"
+    )
+self.decoupled_jsonl_path = decoupled_jsonl_path
 
         # 读取 annotations.csv
         self.df = pd.read_csv(csv_path)
@@ -764,10 +764,12 @@ class F30kDataModule(LightningDataModule):
 
         # 正式全量生成后的 JSONL 路径
         self.decoupled_jsonl_path = _config.get(
-            "f30k_decoupled_jsonl",
-            os.path.join(self.data_path, "f30k_qwen_decoupled.jsonl")
-        )
-
+    "f30k_decoupled_jsonl",
+    os.path.join(
+        self.data_path,
+        "f30k_apse_blip2.jsonl"
+    )
+)
         # 正式训练建议 True；调试 sample100 可以临时 False
         self.strict_decoupled = _config.get("strict_decoupled", True)
 
@@ -889,9 +891,12 @@ class MscocoDataModule(LightningDataModule):
         self.useDeepSeek = _config.get("use_decoupled_text", True)
 
         self.decoupled_jsonl_path = _config.get(
-            "coco_decoupled_jsonl",
-            os.path.join(self.data_path, "coco_qwen_decoupled.jsonl")
-        )
+    "coco_decoupled_jsonl",
+    os.path.join(
+        self.data_path,
+        "coco_apse_blip2.jsonl"
+    )
+)
         self.strict_decoupled = _config.get("strict_decoupled", True)
         self.use_apse_transform = _config.get("use_apse_transform", False)
 
