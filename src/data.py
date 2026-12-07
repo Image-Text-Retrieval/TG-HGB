@@ -800,7 +800,7 @@ class F30kDataModule(LightningDataModule):
             max_len=self.max_text_len,
             use_deepseek=self.useDeepSeek,
             decoupled_jsonl_path=self.decoupled_jsonl_path,
-            strict_decoupled=False,
+            strict_decoupled=self.strict_decoupled,,
             use_apse_transform=self.use_apse_transform,
         )
 
@@ -813,7 +813,7 @@ class F30kDataModule(LightningDataModule):
             max_len=self.max_text_len,
             use_deepseek=self.useDeepSeek,
             decoupled_jsonl_path=self.decoupled_jsonl_path,
-            strict_decoupled=False,
+            strict_decoupled=self.strict_decoupled,,
             use_apse_transform=self.use_apse_transform,
         )
 
